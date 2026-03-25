@@ -22,6 +22,34 @@
             min-height:100vh;
         }
 
+        /* Mobile tab bar */
+        .mobile-tabs {
+            display:none;
+            position:sticky;
+            top:0;
+            z-index:100;
+            background:#0a1520;
+            border-bottom:1px solid rgba(212,168,67,.2);
+        }
+        .mobile-tabs button {
+            flex:1;
+            margin:0;
+            padding:14px 10px;
+            border-radius:0;
+            background:transparent;
+            color:rgba(245,237,216,.5);
+            font-size:14px;
+            font-weight:600;
+            border:none;
+            border-bottom:2px solid transparent;
+            transition:all .2s;
+        }
+        .mobile-tabs button.active {
+            color:var(--gold);
+            border-bottom-color:var(--gold);
+        }
+        .mobile-tabs button:hover { background:rgba(212,168,67,.07); color:var(--gold); }
+
         /* Form + Preview */
         .container {
             display:flex; 
@@ -34,6 +62,7 @@
             background:rgba(0,0,0,.6); 
             padding:30px; 
             overflow-y:auto;
+            flex-shrink:0;
         }
         .preview-side {
             flex:1; 
@@ -67,6 +96,68 @@
             cursor:pointer;
         }
         button:hover { background:var(--clay); }
+
+        /* Tablet (≤ 1024px): tighten form side */
+        @media (max-width:1024px) {
+            .form-side { width:320px; padding:24px 20px; }
+            .preview-side { padding:30px 16px; }
+        }
+
+        /* Mobile (≤ 767px): stack vertically + tab navigation */
+        @media (max-width:767px) {
+            body { display:block; }
+
+            .mobile-tabs { display:flex; }
+
+            .container {
+                flex-direction:column;
+                max-width:100%;
+            }
+
+            .form-side {
+                width:100%;
+                padding:20px 16px 28px;
+                /* hidden until tab selected */
+            }
+            .form-side.tab-hidden { display:none; }
+
+            .preview-side {
+                min-height:100svh;
+                padding:24px 12px 32px;
+                align-items:flex-start;
+            }
+            .preview-side.tab-hidden { display:none; }
+
+            h1 { font-size:20px; margin-bottom:14px; }
+
+            label { font-size:13px; margin:12px 0 4px; }
+            input, textarea { font-size:14px; padding:10px 12px; }
+
+            button { padding:13px; font-size:14px; }
+
+            .badge { max-width:100%; border-radius:20px; }
+
+            .badge-header { padding:24px 20px 20px; }
+            .badge-name { font-size:26px; }
+            .badge-role { font-size:12px; }
+
+            .badge-body { padding:18px 20px; }
+            .badge-link { padding:10px 12px; gap:10px; }
+            .badge-link-icon { width:30px; height:30px; font-size:14px; border-radius:8px; }
+            .badge-link-value { font-size:12px; }
+
+            .qr-row { gap:8px; }
+            .qr-box canvas { width:70px !important; height:70px !important; }
+
+            .badge-footer { padding:12px 20px; }
+        }
+
+        /* Small phones (≤ 400px) */
+        @media (max-width:400px) {
+            .badge-name { font-size:22px; }
+            .badge-eyebrow { font-size:11px; letter-spacing:2px; }
+            .badge-tag { font-size:11px; padding:3px 9px; }
+        }
 
         /* Original Badge Styles (copy-paste from your CodePen) */
         .badge {
@@ -126,6 +217,12 @@
     </style>
 </head>
 <body>
+    <!-- Mobile tab bar (only visible on small screens) -->
+    <div class="mobile-tabs" id="mobileTabs">
+        <button id="tabForm" class="active" onclick="showTab('form')">✏️ Form</button>
+        <button id="tabPreview" onclick="showTab('preview')">🔖 Badge Preview</button>
+    </div>
+
     <div class="container">
         <!-- FORM SIDE -->
         <div class="form-side">
@@ -201,6 +298,25 @@
     </div>
 
     <script>
+        function showTab(tab) {
+            const formSide    = document.querySelector('.form-side');
+            const previewSide = document.querySelector('.preview-side');
+            const tabFormBtn    = document.getElementById('tabForm');
+            const tabPreviewBtn = document.getElementById('tabPreview');
+
+            if (tab === 'form') {
+                formSide.classList.remove('tab-hidden');
+                previewSide.classList.add('tab-hidden');
+                tabFormBtn.classList.add('active');
+                tabPreviewBtn.classList.remove('active');
+            } else {
+                formSide.classList.add('tab-hidden');
+                previewSide.classList.remove('tab-hidden');
+                tabFormBtn.classList.remove('active');
+                tabPreviewBtn.classList.add('active');
+            }
+        }
+
         function updateBadge() {
             // Name & Role
             document.getElementById('badge-name').textContent = document.getElementById('name').value || 'الاسم';
