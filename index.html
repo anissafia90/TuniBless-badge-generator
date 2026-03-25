@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuniBless Badge Generator - Tozeur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --night: #0E1623; --blue: #1A3C5E; --acc: #2E7BBF;
+            --clay: #C4692A; --gold: #D4A843; --oasis: #1A6B5A;
+            --sand: #F5EDD8; --light: #AED6F1; --white: #FFFFFF;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { 
+            font-family:'DM Sans',sans-serif; 
+            background:#0a1520; 
+            color:var(--sand); 
+            display:flex; 
+            min-height:100vh;
+        }
+
+        /* Form + Preview */
+        .container {
+            display:flex; 
+            width:100%; 
+            max-width:1400px; 
+            margin:auto;
+        }
+        .form-side {
+            width:380px; 
+            background:rgba(0,0,0,.6); 
+            padding:30px; 
+            overflow-y:auto;
+        }
+        .preview-side {
+            flex:1; 
+            padding:40px 20px; 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(196,105,42,.1) 0%,transparent 60%), radial-gradient(ellipse 60% 80% at 80% 80%, rgba(26,107,90,.08) 0%,transparent 60%), #0E1623;
+        }
+
+        h1 { font-size:24px; margin-bottom:20px; color:var(--gold); }
+        label { display:block; margin:15px 0 5px; font-size:14px; color:var(--light); }
+        input, textarea {
+            width:100%; 
+            padding:12px; 
+            border-radius:12px; 
+            border:none; 
+            background:rgba(255,255,255,.1); 
+            color:var(--sand); 
+            font-size:15px;
+        }
+        button {
+            margin-top:20px; 
+            width:100%; 
+            padding:14px; 
+            background:var(--gold); 
+            color:#0E1623; 
+            border:none; 
+            border-radius:12px; 
+            font-weight:700; 
+            cursor:pointer;
+        }
+        button:hover { background:var(--clay); }
+
+        /* Original Badge Styles (copy-paste from your CodePen) */
+        .badge {
+            width: 100%; max-width: 420px;
+            background: linear-gradient(145deg, #12213a 0%, #0d1c2e 60%, #111d2c 100%);
+            border: 1px solid rgba(212,168,67,.25);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(212,168,67,.08);
+            position: relative;
+        }
+        .badge::before {
+            content:'';position:absolute;top:0;left:0;right:0;height:3px;
+            background:linear-gradient(90deg, var(--clay), var(--gold), var(--oasis));
+        }
+        .badge-header { background: linear-gradient(135deg, var(--blue) 0%, #0f2845 100%); padding: 32px 28px 24px; position: relative; overflow: hidden; }
+        .badge-header::after { content:'🌴'; position:absolute; right:20px; top:16px; font-size:40px; opacity:.12; }
+        .badge-eyebrow { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--clay); text-transform:uppercase; margin-bottom:12px; }
+        .badge-name { font-family:'Playfair Display',serif; font-size:32px; font-weight:900; color:var(--white); line-height:1; margin-bottom:6px; }
+        .badge-role { font-size:13px; color:var(--light); font-weight:400; letter-spacing:.3px; margin-bottom:16px; }
+        .badge-tags { display:flex; flex-wrap:wrap; gap:6px; }
+        .badge-tag { padding:4px 11px; border-radius:20px; font-size:11px; font-weight:500; background:rgba(212,168,67,.1); border:1px solid rgba(212,168,67,.25); color:var(--gold); }
+        .badge-tag.blue { background:rgba(46,123,191,.12); border-color:rgba(46,123,191,.3); color:var(--light); }
+        .badge-tag.green { background:rgba(26,107,90,.15); border-color:rgba(26,107,90,.35); color:#7EC8A4; }
+
+        .badge-body { padding:24px 28px; }
+        .badge-links { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+        .badge-link { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); text-decoration:none; transition:all .2s; }
+        .badge-link:hover { background:rgba(255,255,255,.06); border-color:rgba(212,168,67,.2); transform:translateX(3px); }
+        .badge-link-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+        .icon-portfolio { background:linear-gradient(135deg,var(--clay),#e8966a); }
+        .icon-linkedin { background:linear-gradient(135deg,#0077B5,#00A0DC); }
+        .icon-github { background:linear-gradient(135deg,#24292e,#586069); }
+        .icon-drive { background:linear-gradient(135deg,#1A73E8,#34A853); }
+        .icon-email { background:linear-gradient(135deg,var(--oasis),#34BFA0); }
+        .icon-phone { background:linear-gradient(135deg,var(--gold),var(--clay)); }
+        .badge-link-text { flex:1; }
+        .badge-link-label { font-size:11px; color:rgba(245,237,216,.4); letter-spacing:1px; text-transform:uppercase; }
+        .badge-link-value { font-size:13px; color:var(--sand); font-weight:500; margin-top:1px; }
+        .badge-link-arrow { color:rgba(245,237,216,.25); font-size:14px; }
+
+        .qr-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+        .qr-box { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:12px; text-align:center; }
+        .qr-box canvas { border-radius:6px; display:block; margin:0 auto 6px; }
+        .qr-label { font-size:10px; color:rgba(245,237,216,.4); letter-spacing:1px; text-transform:uppercase; }
+
+        .badge-footer { border-top:1px solid rgba(255,255,255,.06); padding:14px 28px; display:flex; align-items:center; justify-content:space-between; }
+        .footer-tunibless { font-family:'DM Mono',monospace; font-size:10px; color:rgba(245,237,216,.25); letter-spacing:1px; }
+        .footer-event { font-family:'DM Mono',monospace; font-size:10px; color:rgba(245,237,216,.25); letter-spacing:1px; }
+
+        /* Print */
+        @media print {
+            .form-side, .print-btn { display:none !important; }
+            .preview-side { padding:0; background:#0E1623; }
+            .badge { box-shadow:none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- FORM SIDE -->
+        <div class="form-side">
+            <h1>🔖 TuniBless Badge Generator</h1>
+            <p style="color:#AED6F1; font-size:13px; margin-bottom:20px;">املأ البيانات → البادج يتحدث فوراً</p>
+
+            <label>الاسم الكامل</label>
+            <input type="text" id="name" value="Anis Safia" oninput="updateBadge()">
+
+            <label>الإختصاص / الـ Role (مثلا: LKW-Fahrer Tozeur)</label>
+            <input type="text" id="role" value="Frontend-Entwickler   IT-Ingenieur   Tozeur" oninput="updateBadge()">
+
+            <label>الـ Skills / Tags (فصل بفاصلة)</label>
+            <input type="text" id="tags" value="React.js, Next.js, DE B1, Node.js, TuniBless" oninput="updateBadge()">
+
+            <label>Portfolio URL</label>
+            <input type="text" id="portfolio" value="https://anissafia.netlify.app" oninput="updateBadge()">
+
+            <label>LinkedIn URL</label>
+            <input type="text" id="linkedin" value="https://www.linkedin.com/in/anis-safia/" oninput="updateBadge()">
+
+            <label>GitHub URL</label>
+            <input type="text" id="github" value="https://github.com/anissafia90" oninput="updateBadge()">
+
+            <label>Documents / Drive URL</label>
+            <input type="text" id="drive" value="https://drive.google.com/drive/folders/1LC0Eg4B19fDKfdl1az8Qt4FfCc6eqAUo" oninput="updateBadge()">
+
+            <label>الإيميل</label>
+            <input type="text" id="email" value="anissafia90@gmail.com" oninput="updateBadge()">
+
+            <label>التليفون</label>
+            <input type="text" id="phone" value="(+216) 54 549 701" oninput="updateBadge()">
+
+            <button onclick="downloadPNG()">⬇️ تحميل الصورة PNG</button>
+            <button onclick="window.print()" class="print-btn">🖨️ طباعة / PDF</button>
+        </div>
+
+        <!-- PREVIEW SIDE -->
+        <div class="preview-side">
+            <div class="badge" id="badge">
+                <div class="badge-header">
+                    <div class="badge-eyebrow">// TuniBless e.V.   CORP Village 2026</div>
+                    <div class="badge-name" id="badge-name">Anis Safia</div>
+                    <div class="badge-role" id="badge-role">Frontend-Entwickler   IT-Ingenieur   Tozeur</div>
+                    <div class="badge-tags" id="badge-tags">
+                        <!-- tags will be added by JS -->
+                    </div>
+                </div>
+
+                <div class="badge-body">
+                    <div class="badge-links" id="links-container">
+                        <!-- links will be updated by JS -->
+                    </div>
+
+                    <div class="qr-row">
+                        <div class="qr-box">
+                            <div id="qr-portfolio"></div>
+                            <div class="qr-label">Portfolio</div>
+                        </div>
+                        <div class="qr-box">
+                            <div id="qr-linkedin"></div>
+                            <div class="qr-label">LinkedIn</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="badge-footer">
+                    <div class="footer-tunibless">TUNIBLESS E.V.   TOZEUR</div>
+                    <div class="footer-event">28.03.2026   Radisson Blu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateBadge() {
+            // Name & Role
+            document.getElementById('badge-name').textContent = document.getElementById('name').value || 'الاسم';
+            document.getElementById('badge-role').textContent = document.getElementById('role').value || 'الإختصاص';
+
+            // Tags
+            const tagsContainer = document.getElementById('badge-tags');
+            tagsContainer.innerHTML = '';
+            const tagsInput = document.getElementById('tags').value;
+            if (tagsInput) {
+                tagsInput.split(',').forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'badge-tag';
+                    span.textContent = tag.trim();
+                    tagsContainer.appendChild(span);
+                });
+            }
+
+            // Links (simplified but full design kept)
+            const linksHTML = `
+                <a class="badge-link" href="${document.getElementById('portfolio').value}" target="_blank">
+                    <div class="badge-link-icon icon-portfolio">Web</div>
+                    <div class="badge-link-text"><div class="badge-link-label">Portfolio</div><div class="badge-link-value">${document.getElementById('portfolio').value ? new URL(document.getElementById('portfolio').value).hostname : ''}</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+                <a class="badge-link" href="${document.getElementById('linkedin').value}" target="_blank">
+                    <div class="badge-link-icon icon-linkedin">in</div>
+                    <div class="badge-link-text"><div class="badge-link-label">LinkedIn</div><div class="badge-link-value">${document.getElementById('linkedin').value ? new URL(document.getElementById('linkedin').value).hostname : ''}</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+                <a class="badge-link" href="${document.getElementById('github').value}" target="_blank">
+                    <div class="badge-link-icon icon-github">⌨️</div>
+                    <div class="badge-link-text"><div class="badge-link-label">GitHub</div><div class="badge-link-value">${document.getElementById('github').value ? new URL(document.getElementById('github').value).hostname : ''}</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+                <a class="badge-link" href="${document.getElementById('drive').value}" target="_blank">
+                    <div class="badge-link-icon icon-drive">📁</div>
+                    <div class="badge-link-text"><div class="badge-link-label">Documents</div><div class="badge-link-value">Reisepass • Zertifikat • TuniBless</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+                <a class="badge-link" href="mailto:${document.getElementById('email').value}">
+                    <div class="badge-link-icon icon-email">✉️</div>
+                    <div class="badge-link-text"><div class="badge-link-label">E-Mail</div><div class="badge-link-value">${document.getElementById('email').value}</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+                <a class="badge-link" href="tel:${document.getElementById('phone').value}">
+                    <div class="badge-link-icon icon-phone">📱</div>
+                    <div class="badge-link-text"><div class="badge-link-label">Telefon</div><div class="badge-link-value">${document.getElementById('phone').value}</div></div>
+                    <div class="badge-link-arrow">→</div>
+                </a>
+            `;
+            document.getElementById('links-container').innerHTML = linksHTML;
+
+            // Regenerate QR codes
+            const qrPortfolio = document.getElementById('qr-portfolio');
+            const qrLinkedin = document.getElementById('qr-linkedin');
+            qrPortfolio.innerHTML = '';
+            qrLinkedin.innerHTML = '';
+
+            if (document.getElementById('portfolio').value) {
+                new QRCode(qrPortfolio, { text: document.getElementById('portfolio').value, width: 90, height: 90, colorDark: "#1A3C5E", colorLight: "#ffffff" });
+            }
+            if (document.getElementById('linkedin').value) {
+                new QRCode(qrLinkedin, { text: document.getElementById('linkedin').value, width: 90, height: 90, colorDark: "#C4692A", colorLight: "#ffffff" });
+            }
+        }
+
+        function downloadPNG() {
+            html2canvas(document.getElementById('badge'), { scale: 3 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'badge-' + document.getElementById('name').value + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        // Initial load
+        window.onload = () => {
+            updateBadge();
+        };
+    </script>
+</body>
+</html>
